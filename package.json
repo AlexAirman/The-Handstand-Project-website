@@ -20,19 +20,7 @@
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-react": "^5.1.0",
     "typescript": "^5.9.3",
-    "vite": "^7.2.2"
-  },
-  "description": "A calm catalog of handstand positions. Every row comes from `data/handstand-variations.csv`. Names stay as written in that file.",
-  "main": "index.js",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/AlexAirman/The-Handstand-Project-website.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/AlexAirman/The-Handstand-Project-website/issues"
-  },
-  "homepage": "https://github.com/AlexAirman/The-Handstand-Project-website#readme"
+    "vite": "^7.2.2",
+    "wrangler": "^4.170.0"
+  }
 }

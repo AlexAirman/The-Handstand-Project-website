@@ -16,3 +16,5 @@ npm run dev
 ```
 
 Open the URL Vite prints, usually http://127.0.0.1:5173.
+
+Cloudflare builds this repo with `npx wrangler deploy`. That command runs the Vite build, then publishes `dist` as the site. Client-side routes such as `/p/regular-handstand` fall back to the app.
