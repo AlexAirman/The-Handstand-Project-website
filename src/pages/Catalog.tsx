@@ -2,17 +2,18 @@ import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Filters } from '../components/Filters';
 import { PositionCard } from '../components/PositionCard';
+import { t } from '../copy';
 import { filterPositions } from '../filter';
 import { positions } from '../positions';
 import { useSession } from '../session';
 
 export function Catalog() {
-  const { signedIn, favorites, t } = useSession();
+  const { signedIn, favorites } = useSession();
   const [params, setParams] = useSearchParams();
 
   useEffect(() => {
-    document.title = t.title;
-  }, [t.title]);
+    document.title = `${t.catalog} · ${t.title}`;
+  }, []);
 
   useEffect(() => {
     if (!signedIn && params.get('fav') === '1') {
@@ -45,8 +46,11 @@ export function Catalog() {
   const noSavedFavorites = shown.length === 0 && favOn && favorites.length === 0 && !otherFilters;
 
   return (
-    <>
-      <p className="lede">{t.lede}</p>
+    <div className="page page-wide">
+      <header className="db-head">
+        <h1>{t.catalog}</h1>
+        <p>{t.lede}</p>
+      </header>
       <Filters shown={shown.length} total={positions.length} />
       {shown.length === 0 ? (
         <div className="notice empty">
@@ -65,6 +69,6 @@ export function Catalog() {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

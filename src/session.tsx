@@ -1,18 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { copyFor, type Copy, type Lang } from './i18n';
 
 const STORAGE_KEY = 'all-handstands';
 
 type State = {
-  lang: Lang;
   signedIn: boolean;
   favorites: string[];
   notes: Record<string, string>;
 };
 
 type SessionValue = State & {
-  t: Copy;
-  setLang: (lang: Lang) => void;
   signIn: () => void;
   signOut: () => void;
   isFavorite: (slug: string) => boolean;
@@ -23,7 +19,7 @@ type SessionValue = State & {
 const SessionContext = createContext<SessionValue | null>(null);
 
 function emptyState(): State {
-  return { lang: 'en', signedIn: false, favorites: [], notes: {} };
+  return { signedIn: false, favorites: [], notes: {} };
 }
 
 function loadState(): State {
@@ -41,7 +37,6 @@ function loadState(): State {
       ? parsed.favorites.filter((slug): slug is string => typeof slug === 'string')
       : [];
     return {
-      lang: parsed.lang === 'ru' ? 'ru' : 'en',
       signedIn: Boolean(parsed.signedIn),
       favorites,
       notes,
@@ -58,16 +53,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
-  useEffect(() => {
-    document.documentElement.lang = state.lang;
-  }, [state.lang]);
-
-  const value = useMemo<SessionValue>(() => {
-    const t = copyFor(state.lang);
-    return {
+  const value = useMemo<SessionValue>(
+    () => ({
       ...state,
-      t,
-      setLang: (lang) => setState((current) => ({ ...current, lang })),
       signIn: () => setState((current) => ({ ...current, signedIn: true })),
       signOut: () => setState((current) => ({ ...current, signedIn: false })),
       isFavorite: (slug) => state.favorites.includes(slug),
@@ -85,8 +73,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           else delete notes[slug];
           return { ...current, notes };
         }),
-    };
-  }, [state]);
+    }),
+    [state],
+  );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

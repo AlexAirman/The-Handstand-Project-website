@@ -1,6 +1,5 @@
 import raw from '../data/handstand-variations.csv?raw';
 import { parseCsv } from './csv';
-import { assertTranslated } from './i18n';
 
 export type Position = {
   name: string;
@@ -98,8 +97,6 @@ function assertSheet(list: Position[]): void {
   if (sticks.link || sticks.from !== 'Handbalancing') {
     throw new Error('A missing video link was filled in.');
   }
-
-  assertTranslated(list.flatMap((position) => [position.type, position.subtype, position.difficulty, position.from]));
 }
 
 export const positions: Position[] = positionsFromCsv(raw);

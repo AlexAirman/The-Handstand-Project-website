@@ -27,5 +27,5 @@ export function filterHref(params: URLSearchParams, key: string, value: string):
   const next = new URLSearchParams(params);
   next.set(key, value);
   const search = next.toString();
-  return search ? `/?${search}` : '/';
+  return search ? `/catalog?${search}` : '/catalog';
 }

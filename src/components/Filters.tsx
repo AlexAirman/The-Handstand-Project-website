@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { label, type Lang } from '../i18n';
+import { t } from '../copy';
 import { fieldValues } from '../positions';
 import { useSession } from '../session';
 import { Heart } from './Heart';
@@ -12,12 +12,12 @@ function withOption(options: string[], current: string): string[] {
   return options;
 }
 
-function sortByLabel(options: string[], lang: Lang): string[] {
-  return [...options].sort((a, b) => label(lang, a).localeCompare(label(lang, b), lang));
+function sortAlpha(options: string[]): string[] {
+  return [...options].sort((a, b) => a.localeCompare(b, 'en'));
 }
 
 export function Filters({ shown, total }: { shown: number; total: number }) {
-  const { lang, signedIn, favorites, t } = useSession();
+  const { signedIn, favorites } = useSession();
   const [params, setParams] = useSearchParams();
 
   const selected = {
@@ -32,11 +32,11 @@ export function Filters({ shown, total }: { shown: number; total: number }) {
   const options = useMemo(
     () => ({
       type: withOption(fieldValues('type'), selected.type),
-      subtype: withOption(sortByLabel(fieldValues('subtype'), lang), selected.subtype),
+      subtype: withOption(sortAlpha(fieldValues('subtype')), selected.subtype),
       difficulty: withOption(fieldValues('difficulty'), selected.difficulty),
-      from: withOption(sortByLabel(fieldValues('from'), lang), selected.from),
+      from: withOption(sortAlpha(fieldValues('from')), selected.from),
     }),
-    [lang, selected.type, selected.subtype, selected.difficulty, selected.from],
+    [selected.type, selected.subtype, selected.difficulty, selected.from],
   );
 
   const setParam = (key: string, value: string) => {
@@ -48,10 +48,10 @@ export function Filters({ shown, total }: { shown: number; total: number }) {
 
   const chips = [
     q ? { key: 'q', name: t.searchLabel, value: q } : null,
-    selected.type ? { key: 'type', name: t.type, value: label(lang, selected.type) } : null,
-    selected.subtype ? { key: 'subtype', name: t.subtype, value: label(lang, selected.subtype) } : null,
-    selected.difficulty ? { key: 'difficulty', name: t.difficulty, value: label(lang, selected.difficulty) } : null,
-    selected.from ? { key: 'from', name: t.from, value: label(lang, selected.from) } : null,
+    selected.type ? { key: 'type', name: t.type, value: selected.type } : null,
+    selected.subtype ? { key: 'subtype', name: t.subtype, value: selected.subtype } : null,
+    selected.difficulty ? { key: 'difficulty', name: t.difficulty, value: selected.difficulty } : null,
+    selected.from ? { key: 'from', name: t.from, value: selected.from } : null,
     favOn ? { key: 'fav', name: t.favorites, value: '' } : null,
   ].filter((chip): chip is { key: string; name: string; value: string } => Boolean(chip));
 
@@ -89,7 +89,7 @@ export function Filters({ shown, total }: { shown: number; total: number }) {
               <option value="">{anyLabels[field]}</option>
               {options[field].map((value) => (
                 <option key={value} value={value}>
-                  {label(lang, value)}
+                  {value}
                 </option>
               ))}
             </select>

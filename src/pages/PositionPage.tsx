@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Heart } from '../components/Heart';
+import { t } from '../copy';
 import { filterHref } from '../filter';
-import { label } from '../i18n';
 import { difficultyClass, getPosition } from '../positions';
 import { useSession } from '../session';
 import { embedUrl, linkHost, youtubeId } from '../youtube';
@@ -10,20 +10,22 @@ import { embedUrl, linkHost, youtubeId } from '../youtube';
 export function PositionPage() {
   const { slug = '' } = useParams();
   const position = getPosition(slug);
-  const { lang, signedIn, signIn, isFavorite, toggleFavorite, notes, setNote, t } = useSession();
+  const { signedIn, signIn, isFavorite, toggleFavorite, notes, setNote } = useSession();
 
   useEffect(() => {
     document.title = position ? `${position.name} · ${t.title}` : t.notFoundTitle;
-  }, [position, t.title, t.notFoundTitle]);
+  }, [position]);
 
   if (!position) {
     return (
-      <div className="notice page-gap">
+      <div className="page">
+      <div className="notice">
         <h1 className="notice-title">{t.notFoundTitle}</h1>
         <p>{t.notFoundBody}</p>
-        <Link className="text-link" to="/">
+        <Link className="text-link" to="/catalog">
           {t.catalog}
         </Link>
+      </div>
       </div>
     );
   }
@@ -37,9 +39,9 @@ export function PositionPage() {
 
   const facts = [
     position.difficulty
-      ? { key: 'difficulty', label: t.difficulty, value: label(lang, position.difficulty), className: `diff ${difficultyClass(position.difficulty)}` }
+      ? { key: 'difficulty', label: t.difficulty, value: position.difficulty, className: `diff ${difficultyClass(position.difficulty)}` }
       : null,
-    position.from ? { key: 'from', label: t.from, value: label(lang, position.from), className: '' } : null,
+    position.from ? { key: 'from', label: t.from, value: position.from, className: '' } : null,
     position.location ? { key: 'location', label: t.location, value: position.location, className: '' } : null,
     position.achievedAt ? { key: 'achieved', label: t.achieved, value: position.achievedAt, className: '' } : null,
   ].filter((fact): fact is { key: string; label: string; value: string; className: string } => Boolean(fact));
@@ -47,7 +49,7 @@ export function PositionPage() {
   return (
     <article className="article">
       <p className="back">
-        <Link to="/">← {t.catalog}</Link>
+        <Link to="/catalog">← {t.catalog}</Link>
       </p>
       <div className="title-row">
         <h1 className="position-title">{position.name}</h1>
@@ -68,7 +70,7 @@ export function PositionPage() {
           {tags.map((tag) => (
             <li key={tag.key}>
               <Link className="tag" to={filterHref(new URLSearchParams(), tag.key, tag.value)}>
-                {label(lang, tag.value)}
+                {tag.value}
               </Link>
             </li>
           ))}
@@ -106,8 +108,11 @@ export function PositionPage() {
           <p className="page-teaser">
             <span>{t.difficulty}</span>
             {position.difficulty ? (
-              <Link className={`diff ${difficultyClass(position.difficulty)}`} to={`/?difficulty=${encodeURIComponent(position.difficulty)}`}>
-                {label(lang, position.difficulty)}
+              <Link
+                className={`diff ${difficultyClass(position.difficulty)}`}
+                to={filterHref(new URLSearchParams(), 'difficulty', position.difficulty)}
+              >
+                {position.difficulty}
               </Link>
             ) : (
               <span className="v">—</span>
@@ -116,7 +121,7 @@ export function PositionPage() {
           <section className="gate" aria-labelledby="gate-title">
             <h2 id="gate-title">{t.signInTitle}</h2>
             <p>{t.signInBody}</p>
-            <button type="button" className="sign light" onClick={signIn}>
+            <button type="button" className="btn primary" onClick={signIn}>
               {t.signIn}
             </button>
           </section>

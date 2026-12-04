@@ -1,12 +1,12 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { t } from '../copy';
 import { filterHref } from '../filter';
-import { label } from '../i18n';
 import { difficultyClass, type Position } from '../positions';
 import { useSession } from '../session';
 import { Heart } from './Heart';
 
 export function PositionCard({ position }: { position: Position }) {
-  const { lang, signedIn, isFavorite, t } = useSession();
+  const { signedIn, isFavorite } = useSession();
   const [params] = useSearchParams();
   const favored = signedIn && isFavorite(position.slug);
   const tags = [
@@ -30,7 +30,7 @@ export function PositionCard({ position }: { position: Position }) {
           {tags.map((tag) => (
             <li key={tag.key}>
               <Link className="tag" to={filterHref(params, tag.key, tag.value)}>
-                {label(lang, tag.value)}
+                {tag.value}
               </Link>
             </li>
           ))}
@@ -43,7 +43,7 @@ export function PositionCard({ position }: { position: Position }) {
             className={`diff ${difficultyClass(position.difficulty)}`}
             to={filterHref(params, 'difficulty', position.difficulty)}
           >
-            {label(lang, position.difficulty)}
+            {position.difficulty}
           </Link>
         ) : (
           <span className="v">—</span>
